@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VIP MENU - HOAI NAM</title>
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="https://files.catbox.moe/p94atp.png">
+
+    <style>
+        :root { --cyan: #00e5ff; --pink: #ff00ea; --bg: #000; }
+        body { background: var(--bg); color: white; font-family: 'Segoe UI', sans-serif; margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
+
+        /* --- MÀN HÌNH KHÓA --- */
+        #key-screen { width: 85%; max-width: 350px; text-align: center; padding: 35px 20px; border: 2px solid var(--cyan); border-radius: 30px; background: rgba(10,10,10,0.95); box-shadow: 0 0 30px rgba(0,229,255,0.3); backdrop-filter: blur(10px); }
+        .brand-logo { width: 100px; height: 100px; border-radius: 25px; border: 2px solid var(--cyan); margin-bottom: 20px; box-shadow: 0 0 20px var(--cyan); object-fit: cover; animation: pulse 2s infinite ease-in-out; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); filter: brightness(1.2); } }
+        #key-input { width: 90%; padding: 15px; border-radius: 12px; border: 1px solid #333; background: #111; color: var(--cyan); text-align: center; margin-bottom: 20px; outline: none; font-size: 16px; }
+        .btn-key { width: 100%; padding: 15px; border-radius: 12px; border: none; background: linear-gradient(45deg, var(--cyan), #00838f); color: black; font-weight: bold; text-transform: uppercase; }
+
+        /* --- MENU CHÍNH --- */
+        #main-menu { display: none; width: 95%; max-width: 380px; padding: 20px; background: linear-gradient(180deg, #0a1114 0%, #000 100%); border-left: 2px solid var(--cyan); border-right: 2px solid var(--cyan); border-radius: 5px; }
+        
+        /* ADMIN BANNER */
+        .admin-tag { text-align: center; margin-bottom: 15px; padding: 10px; border-radius: 15px; background: rgba(255, 0, 234, 0.1); border: 1px solid var(--pink); box-shadow: 0 0 10px rgba(255, 0, 234, 0.2); }
+        .admin-name { color: var(--pink); font-weight: 900; letter-spacing: 2px; font-size: 16px; text-shadow: 0 0 10px var(--pink); }
+
+        .monitor { border: 1.5px solid var(--cyan); border-radius: 15px; padding: 15px; margin-bottom: 20px; background: rgba(0, 229, 255, 0.05); }
+        .mon-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: bold; color: var(--cyan); }
+        .mon-body { font-family: 'Courier New', monospace; color: var(--cyan); font-size: 13px; margin-top: 10px; line-height: 1.6; }
+        .expire-box { margin-top: 10px; padding: 8px; border: 1px dashed var(--cyan); border-radius: 10px; text-align: center; }
+        #countdown { color: yellow; font-weight: bold; font-size: 13px; font-family: monospace; }
+
+        .card { background: #0a0a0a; border: 1px solid #1a1a1a; border-radius: 18px; padding: 12px 15px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+        .icon-box { width: 42px; height: 42px; background: #0d1e21; border-radius: 12px; margin-right: 12px; display: flex; align-items: center; justify-content: center; border: 1px solid #1a3a3f; font-size: 18px; }
+        .name { font-weight: bold; font-size: 13px; text-transform: uppercase; }
+        .sub { font-size: 10px; color: #555; display: block; }
+
+        .switch { position: relative; width: 44px; height: 22px; cursor: pointer; }
+        .switch input { opacity: 0; }
+        .slider { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #1a2a2e; border-radius: 20px; transition: .3s; border: 1px solid #333; }
+        .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 2px; bottom: 2px; background: #444; border-radius: 50%; transition: .3s; }
+        input:checked + .slider { background: #002d33; border-color: var(--cyan); }
+        input:checked + .slider:before { transform: translateX(22px); background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+        
+        .range-container { background: #0a0a0a; border-radius: 15px; padding: 15px; border: 1px solid #1a1a1a; margin-top: 10px; }
+        .range-head { display: flex; justify-content: space-between; color: var(--cyan); font-weight: bold; font-size: 11px; margin-bottom: 8px; }
+        input[type=range] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+
+        .btn-active { width: 100%; padding: 16px; margin-top: 15px; border-radius: 20px; border: 1px solid var(--cyan); background: transparent; color: var(--cyan); font-weight: bold; text-transform: uppercase; cursor: pointer; }
+    </style>
+</head>
+<body onload="checkLogin()">
+
+    <div id="key-screen">
+        <img src="https://files.catbox.moe/p94atp.png" class="brand-logo">
+        <h2 style="color: var(--cyan); margin: 0; font-size: 22px;">HOAI NAM VIP</h2>
+        <p style="font-size: 10px; color: #555; margin-bottom: 20px;">SYSTEM PROTECTED BY HOAI NAM</p>
+        <input type="text" id="key-input" placeholder="Nhập mã truy cập...">
+        <button class="btn-key" onclick="validateKey()">KÍCH HOẠT VIP</button>
+        <p id="error-msg" style="color: #ff3d00; font-size: 12px; margin-top: 15px; display: none;"></p>
+    </div>
+
+    <div id="main-menu">
+        <div class="admin-tag">
+            <span style="font-size: 9px; color: #fff; display: block; opacity: 0.7;">OWNER SYSTEM</span>
+            <span class="admin-name">ADMIN: HOAI NAM</span>
+        </div>
+
+        <div class="monitor" id="mon-box">
+            <div class="mon-head"><span>ID: <b id="dev-id">...</b></span><span id="mon-status">[RUNNING]</span></div>
+            <div class="mon-body">
+                > FPS: <span id="fps-num">60</span> | GPU: <span id="gpu-num">850</span> MHz
+            </div>
+            <div class="expire-box">
+                <div style="font-size: 9px; color: var(--cyan); margin-bottom: 4px;">KEY EXPIRE IN:</div>
+                <div id="countdown">Loading...</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="display:flex; align-items:center;"><div class="icon-box">🎯</div><div><span class="name">Aimlock VIP</span><span class="sub">Lock target 100%</span></div></div>
+            <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+
+        <div class="card">
+            <div style="display:flex; align-items:center;"><div class="icon-box">💀</div><div><span class="name">Headlock VIP</span><span class="sub">Priority Headshot</span></div></div>
+            <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+
+        <div class="card">
+            <div style="display:flex; align-items:center;"><div class="icon-box">🧠</div><div><span class="name">Aim Head</span><span class="sub">Smart head tracking</span></div></div>
+            <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+
+        <div class="card">
+            <div style="display:flex; align-items:center;"><div class="icon-box">🤖</div><div><span class="name">Aim Bot</span><span class="sub">Auto shoot on sight</span></div></div>
+            <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+
+        <div class="card">
+            <div style="display:flex; align-items:center;"><div class="icon-box">📵</div><div><span class="name">Fix Rung Tâm</span><span class="sub">Stable Crosshair</span></div></div>
+            <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+
+        <div class="card">
+            <div style="display:flex; align-items:center;"><div class="icon-box">⏳</div><div><span class="name">Giảm Delay 0ms</span><span class="sub">Optimized touch</span></div></div>
+            <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+
+        <div class="card">
+            <div style="display:flex; align-items:center;"><div class="icon-box">⚡</div><div><span class="name">Unlock 120 FPS</span><span class="sub">Smooth Gameplay</span></div></div>
+            <label class="switch"><input type="checkbox" id="fps-toggle" onchange="toggleFPS()"><span class="slider"></span></label>
+        </div>
+
+        <div class="card">
+            <div style="display:flex; align-items:center;"><div class="icon-box">🌐</div><div><span class="name">Fix Lag System</span><span class="sub">Game optimization</span></div></div>
+            <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+
+        <div class="range-container">
+            <div class="range-head"><span>SENSITIVITY</span><span id="sens-val">1.5x</span></div>
+            <input type="range" min="0.5" max="3.0" step="0.1" value="1.5" oninput="document.getElementById('sens-val').innerText = this.value + 'x'">
+        </div>
+
+        <div class="range-container">
+            <div class="range-head"><span>DPI CONTROL</span><span id="dpi-val">520</span></div>
+            <input type="range" min="100" max="1000" step="10" value="520" oninput="document.getElementById('dpi-val').innerText = this.value">
+        </div>
+
+        <button class="btn-active" onclick="alert('ADMIN HOAI NAM: Đã áp dụng cấu hình thành công!')">ÁP DỤNG NGAY</button>
+        <button onclick="logout()" style="background:none; border:none; color:#333; width:100%; margin-top:20px; font-size:9px;">RESET DEVICE DATA</button>
+    </div>
+
+<script>
+    function getDeviceID() {
+        const info = window.navigator.userAgent + window.screen.width + window.screen.height;
+        let hash = 0;
+        for (let i = 0; i < info.length; i++) { hash = ((hash << 5) - hash) + info.charCodeAt(i); hash |= 0; }
+        return "HN-" + Math.abs(hash);
+    }
+    const currentDeviceID = getDeviceID();
+
+    function checkLogin() {
+        const expireTime = localStorage.getItem('expireTime');
+        const savedID = localStorage.getItem('deviceID');
+        if (expireTime && savedID === currentDeviceID) {
+            if (new Date().getTime() > parseInt(expireTime)) {
+                localStorage.clear();
+                location.reload();
+            } else { showMenu(); }
+        }
+    }
+
+    function validateKey() {
+        const input = document.getElementById('key-input').value.trim();
+        const err = document.getElementById('error-msg');
+        let days = 0;
+        if (input.startsWith("VIP1_")) days = 1;
+        else if (input.startsWith("VIP7_")) days = 7;
+        else if (input.startsWith("VIP30_")) days = 30;
+
+        if (days > 0) {
+            const usedDevice = localStorage.getItem('reg_' + input);
+            if (usedDevice && usedDevice !== currentDeviceID) {
+                err.innerText = "KEY ĐÃ ĐƯỢC DÙNG Ở MÁY KHÁC!";
+                err.style.display = "block";
+                return;
+            }
+            const expireTimestamp = new Date().getTime() + (days * 24 * 60 * 60 * 1000);
+            localStorage.setItem('activeKey', input);
+            localStorage.setItem('deviceID', currentDeviceID);
+            localStorage.setItem('expireTime', expireTimestamp.toString());
+            localStorage.setItem('reg_' + input, currentDeviceID);
+            showMenu();
+        } else {
+            err.innerText = "MÃ KHÔNG HỢP LỆ!";
+            err.style.display = "block";
+        }
+    }
+
+    function showMenu() {
+        document.getElementById('key-screen').style.display = "none";
+        document.getElementById('main-menu').style.display = "block";
+        document.getElementById('dev-id').innerText = currentDeviceID;
+        startMonitor();
+        startCountdown();
+    }
+
+    function startCountdown() {
+        const expireTime = parseInt(localStorage.getItem('expireTime'));
+        const timer = setInterval(() => {
+            const now = new Date().getTime();
+            const distance = expireTime - now;
+            if (distance < 0) { clearInterval(timer); localStorage.clear(); location.reload(); return; }
+            const d = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const h = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((distance % (1000 * 60)) / 1000);
+            document.getElementById("countdown").innerHTML = d + "d " + h + "h " + m + "m " + s + "s";
+        }, 1000);
+    }
+
+    function startMonitor() {
+        setInterval(() => {
+            const is120 = document.getElementById('fps-toggle').checked;
+            document.getElementById('fps-num').innerText = (is120 ? 117 : 58) + Math.floor(Math.random() * 6);
+            document.getElementById('gpu-num').innerText = 820 + Math.floor(Math.random() * 50);
+        }, 200);
+    }
+
+    function toggleFPS() {
+        const check = document.getElementById('fps-toggle').checked;
+        const status = document.getElementById('mon-status');
+        const box = document.getElementById('mon-box');
+        status.innerText = check ? "[BOOSTED]" : "[RUNNING]";
+        status.style.color = check ? "#ff00ea" : "#00e5ff";
+        box.style.borderColor = check ? "#ff00ea" : "#00e5ff";
+    }
+
+    function logout() { if(confirm("Xóa toàn bộ dữ liệu máy?")) { localStorage.clear(); location.reload(); } }
+</script>
+</body>
+</html>
